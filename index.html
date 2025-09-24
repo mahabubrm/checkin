@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guest Check-In</title>
+    <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/feather-icons"></script>
+    <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+    <style>
+        .file-upload {
+            position: relative;
+            overflow: hidden;
+        }
+        .file-upload input[type="file"] {
+            position: absolute;
+            top: 0;
+            right: 0;
+            min-width: 100%;
+            min-height: 100%;
+            font-size: 100px;
+            text-align: right;
+            filter: alpha(opacity=0);
+            opacity: 0;
+            outline: none;
+            background: white;
+            cursor: inherit;
+            display: block;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <div class="min-h-screen">
+        <div class="max-w-md mx-auto py-12 px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <i data-feather="home" class="mx-auto h-12 w-12 text-blue-600"></i>
+                <h2 class="mt-2 text-3xl font-extrabold text-gray-900">
+                    Welcome, <span id="guest-name-display">John Doe</span>!
+                </h2>
+                <p class="mt-2 text-sm text-gray-600">
+                    Your check-in date: <span id="checkin-date-display" class="font-medium">October 24, 2025</span>
+                </p>
+            </div>
+
+            <div class="mt-8 bg-white shadow overflow-hidden rounded-lg">
+                <div class="px-4 py-5 sm:p-6">
+                    <div id="before-checkin" class="text-center">
+                        <h3 class="text-lg leading-6 font-medium text-gray-900">
+                            Thank you for your reservation!
+                        </h3>
+                        <div class="mt-2 max-w-xl text-sm text-gray-500">
+                            <p>
+                                Please come back to this page on your check-in date for check-in instructions.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div id="checkin-form" class="hidden">
+                        <h3 class="text-lg leading-6 font-medium text-gray-900">
+                            Check-In Information
+                        </h3>
+                        <div class="mt-4 space-y-4">
+                            <div>
+                                <label for="edit-phone" class="block text-sm font-medium text-gray-700">Phone Number</label>
+                                <input type="tel" id="edit-phone" value="555-123-4567" class="mt-1 focus:ring-blue-500 focus:border-blue-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md">
+                            </div>
+                            <div>
+                                <label for="edit-email" class="block text-sm font-medium text-gray-700">Email</label>
+                                <input type="email" id="edit-email" value="john@example.com" class="mt-1 focus:ring-blue-500 focus:border-blue-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Government ID</label>
+                                <div class="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-md">
+                                    <div class="space-y-1 text-center">
+                                        <div class="flex text-sm text-gray-600">
+                                            <label for="file-upload" class="relative cursor-pointer bg-white rounded-md font-medium text-blue-600 hover:text-blue-500 focus-within:outline-none">
+                                                <span>Upload a file</span>
+                                                <input id="file-upload" name="file-upload" type="file" class="sr-only">
+                                            </label>
+                                            <p class="pl-1">or drag and drop</p>
+                                        </div>
+                                        <p class="text-xs text-gray-500">
+                                            PNG, JPG, PDF up to 10MB
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-6">
+                            <button onclick="submitGuestInfo()" class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                                Continue to Check-In
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="checkin-question" class="hidden">
+                        <h3 class="text-lg leading-6 font-medium text-gray-900" id="question-text-display">How would you like to receive your check-in instructions?</h3>
+                        <div class="mt-4 space-y-2" id="answers-display">
+                            <button onclick="selectAnswer('1')" class="w-full text-left px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                                Email me the instructions
+                            </button>
+                            <button onclick="selectAnswer('2')" class="w-full text-left px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                                Show me step-by-step instructions now
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="checkin-instructions" class="hidden">
+                        <h3 class="text-lg leading-6 font-medium text-gray-900">
+                            Check-In Instructions
+                        </h3>
+                        <div class="mt-4 space-y-6" id="instructions-container">
+                            <div class="text-sm text-gray-700">
+                                <p>Here are your check-in instructions:</p>
+                            </div>
+                            <div class="flex items-start">
+                                <div class="flex-shrink-0 h-5 w-5 text-green-500">
+                                    <i data-feather="check-circle" class="h-5 w-5"></i>
+                                </div>
+                                <div class="ml-3 text-sm text-gray-700">
+                                    <p>1. Arrive at the property at 123 Ocean Drive</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start">
+                                <div class="flex-shrink-0 h-5 w-5 text-green-500">
+                                    <i data-feather="check-circle" class="h-5 w-5"></i>
+                                </div>
+                                <div class="ml-3 text-sm text-gray-700">
+                                    <p>2. Locate the lockbox next to the front door</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start">
+                                <div class="flex-shrink-0 h-5 w-5 text-green-500">
+                                    <i data-feather="check-circle" class="h-5 w-5"></i>
+                                </div>
+                                <div class="ml-3 text-sm text-gray-700">
+                                    <p>3. Enter code 1234 to open the lockbox</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start">
+                                <div class="flex-shrink-0 h-5 w-5 text-green-500">
+                                    <i data-feather="check-circle" class="h-5 w-5"></i>
+                                </div>
+                                <div class="ml-3 text-sm text-gray-700">
+                                    <p>4. Retrieve the keys from the lockbox</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start">
+                                <div class="flex-shrink-0 h-5 w-5 text-green-500">
+                                    <i data-feather="check-circle" class="h-5 w-5"></i>
+                                </div>
+                                <div class="ml-3 text-sm text-gray-700">
+                                    <p>5. Enjoy your stay!</p>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <img src="http://static.photos/travel/640x360/1" alt="Property exterior" class="rounded-md">
+                                <img src="http://static.photos/travel/640x360/2" alt="Lockbox location" class="rounded-md">
+                            </div>
+                        </div>
+                        <div class="mt-6">
+                            <button onclick="completeCheckIn()" class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500">
+                                Complete Check-In
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="checkin-complete" class="hidden text-center">
+                        <i data-feather="check-circle" class="mx-auto h-12 w-12 text-green-500"></i>
+                        <h3 class="mt-2 text-lg leading-6 font-medium text-gray-900">
+                            Check-In Complete!
+                        </h3>
+                        <div class="mt-2 max-w-xl text-sm text-gray-500">
+                            <p>
+                                Thank you for completing the check-in process. Enjoy your stay!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            feather.replace();
+            
+            // Check if today is check-in date (for demo, we'll simulate it's the check-in date)
+            const today = new Date().toISOString().split('T')[0];
+            const checkInDate = '2025-10-24'; // Demo check-in date
+            
+            document.getElementById('before-checkin').classList.add('hidden');
+                document.getElementById('checkin-form').classList.remove('hidden');
+        });
+
+        function submitGuestInfo() {
+            const phone = document.getElementById('edit-phone').value;
+            const email = document.getElementById('edit-email').value;
+            const fileInput = document.getElementById('file-upload');
+            
+            if (!phone || !email) {
+                alert('Please fill in all required fields');
+                return;
+            }
+            
+            // In a real app, you would save this data to the server
+            document.getElementById('checkin-form').classList.add('hidden');
+            document.getElementById('checkin-question').classList.remove('hidden');
+        }
+
+        function selectAnswer(answerId) {
+            document.getElementById('checkin-question').classList.add('hidden');
+            
+            if (answerId === '1') {
+                // Email instructions
+                document.getElementById('checkin-complete').classList.remove('hidden');
+            } else {
+                // Show step-by-step instructions
+                document.getElementById('checkin-instructions').classList.remove('hidden');
+            }
+        }
+
+        function completeCheckIn() {
+            document.getElementById('checkin-instructions').classList.add('hidden');
+            document.getElementById('checkin-complete').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
+
